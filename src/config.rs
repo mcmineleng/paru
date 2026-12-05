@@ -429,6 +429,9 @@ pub struct Config {
     pub stats: bool,
     pub order: bool,
     pub gendb: bool,
+    pub cache_package_meta: bool,
+    pub cache_package_meta_max_age: Option<u64>,
+    pub fetch_meta: bool,
 
     #[default(YesNoAll::No)]
     pub redownload: YesNoAll,
@@ -1176,6 +1179,7 @@ then initialise it with:
             "KeepRepoCache" => self.keep_repo_cache = enabled,
             "FailFast" => self.fail_fast = enabled,
             "KeepSrc" => self.keep_src = enabled,
+            "CachePackageMeta" => self.cache_package_meta = enabled,
             "SignDb" => {
                 self.sign_db = match value {
                     Some(v) => Sign::Key(v.to_string()),
@@ -1229,6 +1233,9 @@ then initialise it with:
                 }
             }
             "MinimumReleaseAge" => self.min_release_age = Some(parse_release_age(&value?)?),
+            "CachePackageMetaMaxAge" => {
+                self.cache_package_meta_max_age = Some(parse_release_age(&value?)?.as_secs())
+            }
             "MinimumReleaseAgeExclude" => {
                 for word in value?.split_whitespace() {
                     self.min_release_age_exclude_builder.add(Glob::new(word)?);

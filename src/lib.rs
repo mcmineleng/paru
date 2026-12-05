@@ -12,6 +12,7 @@ mod help;
 mod info;
 mod install;
 mod keys;
+mod meta;
 mod news;
 mod order;
 mod pkgbuild;
@@ -297,7 +298,10 @@ async fn handle_get_pkg_build(config: &mut Config) -> Result<i32> {
 }
 
 async fn handle_default(config: &mut Config) -> Result<i32> {
-    if config.gendb {
+    if config.fetch_meta {
+        meta::fetch_package_meta(config).await?;
+        Ok(0)
+    } else if config.gendb {
         devel::gendb(config).await?;
         Ok(0)
     } else if config.clean > 0 {

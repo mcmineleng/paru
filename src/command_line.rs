@@ -268,6 +268,7 @@ impl Config {
             Arg::Long("skipreview") => self.skip_review = true,
             Arg::Long("review") => self.skip_review = false,
             Arg::Long("gendb") => self.gendb = true,
+            Arg::Long("fetch-meta") => self.fetch_meta = true,
             Arg::Long("nocheck") => self.no_check = true,
             Arg::Long("devel") => self.devel = true,
             Arg::Long("nodevel") => self.devel = false,

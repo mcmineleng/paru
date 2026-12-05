@@ -27,6 +27,7 @@ pub fn help() {
     printtr!("Options without operation:");
     printtr!("    -c --clean            Remove unneeded dependencies");
     printtr!("       --gendb            Generates development package DB used for updating");
+    printtr!("       --fetch-meta       Download and cache the AUR package-meta for offline -Ss");
     println!();
     printtr!("New options:");
     printtr!("       --repo              Assume targets are from the repositories");

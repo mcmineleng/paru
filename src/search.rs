@@ -189,6 +189,38 @@ async fn search_aur_regex(config: &Config, targets: &[String]) -> Result<Vec<rau
     Ok(pkgs)
 }
 
+/// Offline search over the locally cached package-meta JSON. No network.
+/// Replicates the RPC `name-desc` / `name` matching semantics against the
+/// same lowercased-contains rules used by the online path.
+fn search_aur_local(config: &Config, targets: &[String]) -> Result<Vec<raur::Package>> {
+    let pkgs = crate::meta::load_package_meta(config)?;
+
+    let mut targets: Vec<String> = targets.iter().map(|t| t.to_lowercase()).collect();
+    targets.sort_by_key(|t| t.len());
+
+    let by = config.search_by;
+    let matches: Vec<raur::Package> = if by == SearchBy::Name {
+        pkgs.into_iter()
+            .filter(|p| targets.iter().all(|t| p.name.to_lowercase().contains(t)))
+            .collect()
+    } else {
+        // NameDesc (default) and any other SearchBy fall back to name+desc.
+        pkgs.into_iter()
+            .filter(|p| {
+                let name = p.name.to_lowercase();
+                let description = p
+                    .description
+                    .as_ref()
+                    .map(|s| s.to_lowercase())
+                    .unwrap_or_default();
+                targets.iter().all(|t| name.contains(t) | description.contains(t))
+            })
+            .collect()
+    };
+
+    Ok(matches)
+}
+
 async fn search_aur(config: &Config, targets: &[String]) -> Result<Vec<raur::Package>> {
     if targets.is_empty() || !config.mode.aur() {
         return Ok(Vec::new());
@@ -196,6 +228,8 @@ async fn search_aur(config: &Config, targets: &[String]) -> Result<Vec<raur::Pac
 
     let mut matches = if config.args.has_arg("x", "regex") {
         search_aur_regex(config, targets).await?
+    } else if config.cache_package_meta {
+        search_aur_local(config, targets)?
     } else {
         let mut targets = targets.iter().map(|t| t.to_lowercase()).collect::<Vec<_>>();
         targets.sort_by_key(|t| t.len());

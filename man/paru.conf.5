@@ -186,6 +186,22 @@ By default Paru will continue and try to build other AUR packages.
 Keep src/ and pkg/ directories after building packages.
 
 .TP
+.B CachePackageMeta [= yes|no]
+Do not query the AUR RPC for \fB\-Ss\fP searches. Instead read the locally
+cached package meta file
+.RI ( packages-meta-v1.json ,
+downloaded with \fBparu \-\-fetch\-meta\fP and decompressed next to it).
+The cache is never fetched automatically; refresh it manually with
+\fBparu \-\-fetch\-meta\fP (or \fBparu \-Sy \-\-fetch\-meta\fP). Package
+installation and dependency resolution still query the AUR as usual.
+
+.TP
+.B CachePackageMetaMaxAge = 3d
+Maximum age of the cached package meta before \fB\-Ss\fP refuses to use it
+and asks you to run \fBparu \-\-fetch\-meta\fP again. Accepts the usual
+s/m/h/d/w suffixes; unset means never expire.
+
+.TP
 .B Redownload [= all]
 Always download PKGBUILDs of targets even when a copy is available in cache. If
 set to all then this applies to all packages, not only targets.
